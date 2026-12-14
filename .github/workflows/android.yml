@@ -26,13 +26,18 @@ jobs:
         run: gradle --no-daemon :app:testDebugUnitTest
       - name: Android lint
         run: gradle --no-daemon :app:lintDebug
-      - name: Build release APK
+      - name: Build signed release APK
         run: gradle --no-daemon :app:assembleRelease
+      - name: Verify APK signature
+        run: |
+          APK_SIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
+          test -n "$APK_SIGNER"
+          "$APK_SIGNER" verify --verbose app/build/outputs/apk/release/app-release.apk
       - name: Give APK its application name
-        run: cp app/build/outputs/apk/release/app-release-unsigned.apk app/build/outputs/apk/release/Marka-1.9.0-unsigned.apk
+        run: cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/Marka-1.9.1.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Marka-1.9.0-release-unsigned
-          path: app/build/outputs/apk/release/Marka-1.9.0-unsigned.apk
+          name: Marka-1.9.1-release-signed
+          path: app/build/outputs/apk/release/Marka-1.9.1.apk
           if-no-files-found: error
           retention-days: 30

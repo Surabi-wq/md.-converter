@@ -6,15 +6,21 @@ plugins {
 android {
  namespace = "id.surabi.mdconverter"
  compileSdk = 35
- defaultConfig { applicationId = "id.surabi.mdconverter"; minSdk = 26; targetSdk = 35; versionCode = 10; versionName = "1.9.0" }
+ defaultConfig { applicationId = "id.surabi.mdconverter"; minSdk = 26; targetSdk = 35; versionCode = 11; versionName = "1.9.1" }
  buildFeatures { compose = true }
  compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
  kotlinOptions { jvmTarget = "17" }
  buildTypes {
   debug { isMinifyEnabled = true; isShrinkResources = true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro") }
-  release { isMinifyEnabled = true; isShrinkResources = true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro") }
+  release {
+   isMinifyEnabled = true
+   isShrinkResources = true
+   proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+   // Temporary distribution signing so the APK can be installed for testing.
+   // Replace with a private release keystore before publishing to an app store.
+   signingConfig = signingConfigs.getByName("debug")
+  }
  }
- packaging { resources.excludes += setOf("META-INF/AL2.0", "META-INF/LGPL2.1", "META-INF/DEPENDENCIES") }
 }
 dependencies {
  implementation(platform("androidx.compose:compose-bom:2024.12.01"))
