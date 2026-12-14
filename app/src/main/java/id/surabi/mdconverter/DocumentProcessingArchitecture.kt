@@ -42,7 +42,7 @@ object DocumentFormatDetector {
         "application/epub+zip" to "epub", "text/html" to "html", "text/csv" to "csv",
         "application/json" to "json", "application/xml" to "xml", "text/xml" to "xml"
     )
-    private val knownExtensions = setOf(
+    private val knownExtensions = SupportedFormats.supportedTypes + setOf(
         "pdf", "docx", "doc", "xlsx", "xls", "pptx", "ppt", "html", "htm", "csv",
         "json", "xml", "txt", "md", "zip", "epub", "png", "jpg", "jpeg", "gif",
         "webp", "bmp", "tif", "tiff", "mp3", "wav", "ogg", "flac", "mp4", "mkv"
