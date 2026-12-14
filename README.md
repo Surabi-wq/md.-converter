@@ -17,7 +17,7 @@ Kontrak modular dan fallback telah ditambahkan serta diuji unit. Belum semua par
 
 
 
-Marka 1.6.0 adalah aplikasi Android native untuk mengubah dokumen, teks, source code, gambar, audio, dan video menjadi dokumen Markdown (`.md`) secara lokal di perangkat. Beberapa file dari berbagai format dapat diproses dalam satu antrean, ditinjau per file, lalu digabungkan secara opsional menjadi satu dokumen dengan daftar isi.
+Marka 1.7.0 adalah aplikasi Android native untuk mengubah dokumen, teks, source code, gambar, audio, dan video menjadi dokumen Markdown (`.md`) secara lokal di perangkat. Beberapa file dari berbagai format dapat diproses dalam satu antrean, ditinjau per file, lalu digabungkan secara opsional menjadi satu dokumen dengan daftar isi.
 
 ## Alur penggunaan
 
@@ -125,7 +125,8 @@ Pemrosesan dilakukan secara lokal. File asli tidak diubah dan tidak diunggah ke 
 - JDK: 17
 - Gradle: 8.9
 - Build debug: `gradle --no-daemon :app:assembleDebug`
+- Build release: `gradle --no-daemon :app:assembleRelease` (menghasilkan APK release unsigned; penandatanganan distribusi memerlukan konfigurasi keystore)
 - Tes unit: `gradle --no-daemon :app:testDebugUnitTest`
 - Android lint: `gradle --no-daemon :app:lintDebug`
 
-GitHub Actions menjalankan tes unit, lint, dan build debug pada push ke `main` serta pull request menuju `main`.
+GitHub Actions menjalankan tes unit, lint, dan build release pada push ke `main` serta pull request menuju `main`, lalu mengunggah artefak `Marka-1.7.0-unsigned.apk`.
