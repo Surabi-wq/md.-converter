@@ -63,7 +63,7 @@ object ConverterEngine {
         // Audio/video is read from the provider URI; do not copy the media payload into the heap.
         if (ext in audioTypes || ext in videoTypes || mime.startsWith("audio/") || mime.startsWith("video/")) {
             val body = mediaToMarkdown(context, uri, name, ext in videoTypes || mime.startsWith("video/"), warnings)
-            return ConversionResult("# " + title + "\n\n" + body + "\n", ext, warnings.distinct())
+            return ConversionResult(MarkdownNormalizer.normalize("# " + title + "\n\n" + body), ext, warnings.distinct())
         }
 
         // Images are bounds-checked and decoded directly from a fresh stream at a lower sample size.
@@ -104,7 +104,7 @@ object ConverterEngine {
             else -> error("Format ." + ext + " belum didukung. File asli tidak diubah.")
         }
         require(body.isNotBlank()) { "Tidak ditemukan teks yang dapat diekstrak. File mungkin berupa hasil scan/gambar atau kosong." }
-        return ConversionResult("# " + title + "\n\n" + body + "\n", ext.ifBlank { "unknown" }, warnings.distinct())
+        return ConversionResult(MarkdownNormalizer.normalize("# " + title + "\n\n" + body), ext.ifBlank { "unknown" }, warnings.distinct())
     }
 
     private fun resolveExtension(name: String, mime: String, context: Context, uri: Uri): String {
