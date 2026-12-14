@@ -189,7 +189,7 @@ internal class ConversionViewModel : ViewModel() {
         if (busy) return
         files.forEach { it.deleteCachedContent() }
         files.clear()
-        historyContext?.let(ConversionHistoryStore::clear)
+        historyContext?.let { ConversionHistoryStore.clear(it) }
         progress = 0f
         completed = 0
         total = 0
