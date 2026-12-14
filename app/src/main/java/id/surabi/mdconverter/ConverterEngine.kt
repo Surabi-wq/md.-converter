@@ -41,6 +41,21 @@ object ConverterEngine {
 
     fun convert(context: Context, uri: Uri, name: String): ConversionResult {
         val mime = context.contentResolver.getType(uri)?.lowercase().orEmpty()
+        val declaredSize = queryFileSize(context, uri)
+        DocumentInputValidator.validate(DocumentInput(name, mime, declaredSize))
+        val signature = runCatching {
+            context.contentResolver.openInputStream(uri)?.use { stream ->
+                val head = ByteArray(512)
+                var count = 0
+                while (count < head.size) {
+                    val read = stream.read(head, count, head.size - count)
+                    if (read <= 0) break
+                    count += read
+                }
+                head.copyOf(count)
+            } ?: byteArrayOf()
+        }.getOrDefault(byteArrayOf())
+        DocumentFormatDetector.detect(DocumentInput(name, mime, declaredSize, signature))
         val ext = resolveExtension(name, mime, context, uri)
         val warnings = mutableListOf<String>()
         val title = name.substringBeforeLast('.', name).replace("\\", "\\\\").replace("#", "\\#")
