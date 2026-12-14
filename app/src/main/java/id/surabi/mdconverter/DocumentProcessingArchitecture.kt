@@ -70,7 +70,12 @@ object DocumentFormatDetector {
             if (extension != null && !compatible) throw DocumentFormatMismatchException(
                 "Ekstensi ." + extension + " tidak cocok dengan signature konten (" + signatureFormat + ")."
             )
-            if (mimeFormat != null && signatureFormat !in setOf("zip-container", "jpeg") && mimeFormat != signatureFormat) {
+            val mimeMatchesSignature = when (signatureFormat) {
+                "jpeg" -> mimeFormat == "jpg"
+                "zip-container" -> true
+                else -> mimeFormat == signatureFormat || mimeFormat == "txt"
+            }
+            if (mimeFormat != null && !mimeMatchesSignature) {
                 throw DocumentFormatMismatchException("MIME type " + mime + " bertentangan dengan signature konten (" + signatureFormat + ").")
             }
             return if (signatureFormat == "zip-container") extension ?: "zip" else signatureFormat
@@ -88,7 +93,7 @@ object DocumentFormatDetector {
                 "yaml" -> extension in setOf("yaml", "yml")
                 else -> mimeFormat == extension
             }
-            if (mimeFormat != null && !mimeCompatible) throw DocumentFormatMismatchException(
+            if (mimeFormat != null && mimeFormat != "txt" && !mimeCompatible) throw DocumentFormatMismatchException(
                 "Ekstensi ." + extension + " bertentangan dengan MIME type " + mime + "."
             )
             return extension
