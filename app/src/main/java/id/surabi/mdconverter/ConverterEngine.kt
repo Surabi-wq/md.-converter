@@ -69,7 +69,7 @@ object ConverterEngine {
         // Images are bounds-checked and decoded directly from a fresh stream at a lower sample size.
         if (ext in imageTypes || mime.startsWith("image/")) {
             val body = imageToMarkdown(context, uri, name, ext.ifBlank { mime.substringAfter("/", "image") }, queryFileSize(context, uri), warnings)
-            return ConversionResult("# " + title + "\n\n" + body + "\n", ext, warnings.distinct())
+            return ConversionResult(MarkdownNormalizer.normalize("# " + title + "\n\n" + body), ext, warnings.distinct())
         }
 
         val resolver = context.contentResolver
