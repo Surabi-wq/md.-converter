@@ -1,8 +1,8 @@
 # Marka — Document Processing & Markdown Engine
 
-**Versi 1.7.0** memperkenalkan lapisan arsitektur pemrosesan dokumen modular yang terinspirasi pola converter Microsoft MarkItDown, tanpa menghapus implementasi Android lokal yang sudah ada.
+**Versi 1.8.0** memperkenalkan lapisan arsitektur pemrosesan dokumen modular yang terinspirasi pola converter Microsoft MarkItDown, tanpa menghapus implementasi Android lokal yang sudah ada.
 
-## Arsitektur pemrosesan 1.7.0
+## Arsitektur pemrosesan 1.8.0
 
 - `DocumentInput` dan `DocumentInputValidator` menyediakan kontrak input, pemeriksaan nama file, serta batas ukuran awal.
 - `DocumentFormatDetector` memprioritaskan signature biner, lalu memeriksa ekstensi dan MIME type. Konflik yang terdeteksi ditolak, bukan diam-diam diproses sebagai format lain. Container ZIP dikenali sebagai container; ekstensi Office/EPUB digunakan untuk klasifikasi lanjutan.
@@ -17,9 +17,9 @@ Kontrak modular dan fallback telah ditambahkan serta diuji unit. Belum semua par
 
 
 
-Marka 1.7.0 adalah aplikasi Android native untuk mengubah dokumen, teks, source code, gambar, audio, dan video menjadi dokumen Markdown (`.md`) secara lokal di perangkat. Beberapa file dari berbagai format dapat diproses dalam satu antrean, ditinjau per file, lalu digabungkan secara opsional menjadi satu dokumen dengan daftar isi.
+Marka 1.8.0 adalah aplikasi Android native untuk mengubah dokumen, teks, source code, gambar, audio, dan video menjadi dokumen Markdown (`.md`) secara lokal di perangkat. Beberapa file dari berbagai format dapat diproses dalam satu antrean, ditinjau per file, lalu digabungkan secara opsional menjadi satu dokumen dengan daftar isi.
 
-## Alur penggunaan
+## Riwayat dan pencarian pada 1.8.0\n\n- Hasil konversi dan isi Markdown disimpan di direktori privat aplikasi, bukan cache sementara, sehingga tetap tersedia setelah aplikasi ditutup atau perangkat dimulai ulang.\n- Riwayat dibatasi hingga 100 hasil terbaru untuk mengendalikan penggunaan penyimpanan. Hasil yang lebih lama dihapus bersama berkas Markdown terkait ketika batas terlampaui.\n- Indeks riwayat divalidasi saat dipulihkan: hanya berkas di direktori riwayat aplikasi yang diterima. Berkas yatim yang tidak lagi tercatat dibersihkan.\n- Daftar hasil dapat dicari berdasarkan nama file atau format.\n- Tombol **Hapus hasil** menghapus riwayat dan isi Markdown lokal yang terkait.\n\n## Alur penggunaan
 
 1. Tekan **Pilih file**, kemudian pilih satu atau beberapa file.
 2. Periksa antrean file dan hapus file yang tidak ingin dikonversi.
@@ -129,4 +129,4 @@ Pemrosesan dilakukan secara lokal. File asli tidak diubah dan tidak diunggah ke 
 - Tes unit: `gradle --no-daemon :app:testDebugUnitTest`
 - Android lint: `gradle --no-daemon :app:lintDebug`
 
-GitHub Actions menjalankan tes unit, lint, dan build release pada push ke `main` serta pull request menuju `main`, lalu mengunggah artefak `Marka-1.7.0-unsigned.apk`.
+GitHub Actions menjalankan tes unit, lint, dan build release pada push ke `main` serta pull request menuju `main`, lalu mengunggah artefak `Marka-1.8.0-unsigned.apk`.
