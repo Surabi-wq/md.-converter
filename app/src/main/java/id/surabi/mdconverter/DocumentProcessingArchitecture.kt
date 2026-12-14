@@ -68,7 +68,14 @@ object DocumentFormatDetector {
             return if (signatureFormat == "zip-container") extension ?: "zip" else signatureFormat
         }
         if (extension != null) {
-            if (mimeFormat != null && mimeFormat != extension) throw DocumentFormatMismatchException(
+            val mimeCompatible = when (mimeFormat) {
+                "html" -> extension in setOf("html", "htm", "xhtml", "mhtml")
+                "json" -> extension in setOf("json", "jsonc", "jsonl", "ndjson")
+                "csv" -> extension in setOf("csv", "tsv")
+                "xml" -> extension in setOf("xml", "svg")
+                else -> mimeFormat == extension
+            }
+            if (mimeFormat != null && !mimeCompatible) throw DocumentFormatMismatchException(
                 "Ekstensi ." + extension + " bertentangan dengan MIME type " + mime + "."
             )
             return extension
