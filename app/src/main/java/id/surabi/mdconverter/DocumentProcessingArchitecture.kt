@@ -40,7 +40,15 @@ object DocumentFormatDetector {
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" to "xlsx",
         "application/vnd.openxmlformats-officedocument.presentationml.presentation" to "pptx",
         "application/epub+zip" to "epub", "text/html" to "html", "text/csv" to "csv",
-        "application/json" to "json", "application/xml" to "xml", "text/xml" to "xml"
+        "application/json" to "json", "application/xml" to "xml", "text/xml" to "xml",
+        "text/plain" to "txt", "text/markdown" to "md", "text/tab-separated-values" to "tsv",
+        "application/rtf" to "rtf", "text/rtf" to "rtf", "application/x-ipynb+json" to "ipynb",
+        "application/yaml" to "yaml", "text/yaml" to "yaml",
+        "image/jpeg" to "jpg", "image/png" to "png", "image/gif" to "gif", "image/webp" to "webp",
+        "image/bmp" to "bmp", "image/tiff" to "tiff",
+        "audio/mpeg" to "mp3", "audio/wav" to "wav", "audio/x-wav" to "wav",
+        "audio/ogg" to "ogg", "audio/flac" to "flac", "video/mp4" to "mp4",
+        "video/webm" to "webm", "video/x-matroska" to "mkv"
     )
     private val knownExtensions = SupportedFormats.supportedTypes + setOf(
         "pdf", "docx", "doc", "xlsx", "xls", "pptx", "ppt", "html", "htm", "csv",
@@ -70,9 +78,14 @@ object DocumentFormatDetector {
         if (extension != null) {
             val mimeCompatible = when (mimeFormat) {
                 "html" -> extension in setOf("html", "htm", "xhtml", "mhtml")
+                "txt" -> extension in setOf("txt", "log", "srt", "vtt", "ass", "ssa", "lrc", "m3u", "pls", "md", "markdown", "mdx")
+                "md" -> extension in setOf("md", "markdown", "mdx")
                 "json" -> extension in setOf("json", "jsonc", "jsonl", "ndjson")
                 "csv" -> extension in setOf("csv", "tsv")
                 "xml" -> extension in setOf("xml", "svg")
+                "jpg" -> extension in setOf("jpg", "jpeg")
+                "tiff" -> extension in setOf("tif", "tiff")
+                "yaml" -> extension in setOf("yaml", "yml")
                 else -> mimeFormat == extension
             }
             if (mimeFormat != null && !mimeCompatible) throw DocumentFormatMismatchException(
