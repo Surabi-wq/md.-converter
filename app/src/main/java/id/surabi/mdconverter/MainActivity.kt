@@ -59,6 +59,7 @@ class MainActivity : ComponentActivity() {
     private fun Screen() {
         val conversionViewModel: ConversionViewModel = viewModel()
         LaunchedEffect(conversionViewModel) {
+            conversionViewModel.restoreHistory(applicationContext)
             conversionViewModel.cleanupOrphanedCacheFiles(cacheDir)
         }
         val files = conversionViewModel.files
