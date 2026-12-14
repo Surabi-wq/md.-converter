@@ -74,6 +74,11 @@ class MainActivity : ComponentActivity() {
         var outputFolder by remember { mutableStateOf(DocumentStorage.loadOutputFolder(this@MainActivity)) }
         val mergeScope = rememberCoroutineScope()
         val successfulCount = files.count { it.error == null }
+        var resultQuery by remember { mutableStateOf("") }
+        val visibleFiles = files.filter { file ->
+            resultQuery.isBlank() || file.name.contains(resultQuery.trim(), ignoreCase = true) ||
+                file.format.contains(resultQuery.trim(), ignoreCase = true)
+        }
 
         val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
             if (uris.isNotEmpty() && !busy) {
@@ -233,6 +238,37 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
+                    if (files.isNotEmpty()) {
+                        item {
+                            OutlinedTextField(
+                                value = resultQuery,
+                                onValueChange = { resultQuery = it },
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true,
+                                shape = RoundedCornerShape(12.dp),
+                                label = { Text("Cari riwayat berdasarkan nama atau format") },
+                                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                                trailingIcon = {
+                                    if (resultQuery.isNotEmpty()) {
+                                        IconButton(onClick = { resultQuery = "" }) {
+                                            Icon(Icons.Default.Close, contentDescription = "Hapus pencarian")
+                                        }
+                                    }
+                                }
+                            )
+                        }
+                        if (visibleFiles.isEmpty()) {
+                            item {
+                                Text(
+                                    "Tidak ada riwayat yang cocok dengan “$resultQuery”.",
+                                    color = Color.Gray,
+                                    fontSize = 13.sp,
+                                    modifier = Modifier.padding(horizontal = 4.dp)
+                                )
+                            }
+                        }
+                    }
+
                     item {
                         Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -325,7 +361,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
-                    items(files, key = { it.id }) { file ->
+                    items(visibleFiles, key = { it.id }) { file ->
                         Card(
                             Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(15.dp),
