@@ -11,7 +11,7 @@
 - `MarkdownNormalizer` menormalkan line ending, trailing whitespace, dan baris kosong tanpa meratakan heading atau paragraf. Normalisasi diterapkan pada output konversi.
 - Pintu masuk konversi aplikasi menjalankan validasi ukuran dan pemeriksaan signature sebelum parser lama dipanggil. Batas streaming 64 MB dan batas arsip yang sudah ada tetap berlaku.
 
-## Batas cakupan 1.7.0
+## Batas cakupan pada 1.8.0
 
 Kontrak modular dan fallback telah ditambahkan serta diuji unit. Belum semua parser lama dipindahkan menjadi implementasi `DocumentConverter`; tidak ada klaim bahwa semua format MarkItDown didukung penuh. OCR tetap memakai ML Kit lokal untuk gambar/PDF scan; transkripsi audio, ekstraksi YouTube/URL, OCR Vision AI, dan dukungan DOC/XLS/PPT biner lama belum menjadi fitur aplikasi. Tidak ada pengunggahan dokumen ke layanan AI.
 
@@ -19,7 +19,15 @@ Kontrak modular dan fallback telah ditambahkan serta diuji unit. Belum semua par
 
 Marka 1.8.0 adalah aplikasi Android native untuk mengubah dokumen, teks, source code, gambar, audio, dan video menjadi dokumen Markdown (`.md`) secara lokal di perangkat. Beberapa file dari berbagai format dapat diproses dalam satu antrean, ditinjau per file, lalu digabungkan secara opsional menjadi satu dokumen dengan daftar isi.
 
-## Riwayat dan pencarian pada 1.8.0\n\n- Hasil konversi dan isi Markdown disimpan di direktori privat aplikasi, bukan cache sementara, sehingga tetap tersedia setelah aplikasi ditutup atau perangkat dimulai ulang.\n- Riwayat dibatasi hingga 100 hasil terbaru untuk mengendalikan penggunaan penyimpanan. Hasil yang lebih lama dihapus bersama berkas Markdown terkait ketika batas terlampaui.\n- Indeks riwayat divalidasi saat dipulihkan: hanya berkas di direktori riwayat aplikasi yang diterima. Berkas yatim yang tidak lagi tercatat dibersihkan.\n- Daftar hasil dapat dicari berdasarkan nama file atau format.\n- Tombol **Hapus hasil** menghapus riwayat dan isi Markdown lokal yang terkait.\n\n## Alur penggunaan
+## Riwayat dan pencarian pada 1.8.0
+
+- Hasil konversi dan isi Markdown disimpan di direktori privat aplikasi, bukan cache sementara, sehingga tetap tersedia setelah aplikasi ditutup atau perangkat dimulai ulang.
+- Riwayat dibatasi hingga 100 hasil terbaru untuk mengendalikan penggunaan penyimpanan. Hasil yang lebih lama dihapus bersama berkas Markdown terkait ketika batas terlampaui.
+- Indeks riwayat divalidasi saat dipulihkan: hanya berkas di direktori riwayat aplikasi yang diterima. Berkas yatim yang tidak lagi tercatat dibersihkan.
+- Daftar hasil dapat dicari berdasarkan nama file atau format.
+- Tombol **Hapus hasil** menghapus riwayat dan isi Markdown lokal yang terkait.
+
+## Alur penggunaan
 
 1. Tekan **Pilih file**, kemudian pilih satu atau beberapa file.
 2. Periksa antrean file dan hapus file yang tidak ingin dikonversi.
