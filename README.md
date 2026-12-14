@@ -1,4 +1,21 @@
-# Marka — File to Markdown
+# Marka — Document Processing & Markdown Engine
+
+**Versi 1.7.0** memperkenalkan lapisan arsitektur pemrosesan dokumen modular yang terinspirasi pola converter Microsoft MarkItDown, tanpa menghapus implementasi Android lokal yang sudah ada.
+
+## Arsitektur pemrosesan 1.7.0
+
+- `DocumentInput` dan `DocumentInputValidator` menyediakan kontrak input, pemeriksaan nama file, serta batas ukuran awal.
+- `DocumentFormatDetector` memprioritaskan signature biner, lalu memeriksa ekstensi dan MIME type. Konflik yang terdeteksi ditolak, bukan diam-diam diproses sebagai format lain. Container ZIP dikenali sebagai container; ekstensi Office/EPUB digunakan untuk klasifikasi lanjutan.
+- `DocumentConverter`, `ConverterManager`, dan `ExtractedDocument` menyediakan kontrak converter `accepts()`/`convert()`, registrasi berdasarkan prioritas, serta fallback ketika converter kompatibel gagal. Kontrak ini menjadi fondasi migrasi converter lama secara bertahap; implementasi parser Android yang ada tetap menjadi jalur produksi saat ini.
+- `DocumentProcessingEngine` menghasilkan model `DocumentResult` yang memuat ID, judul, format sumber, Markdown, metadata, status, peringatan, dan durasi.
+- `MarkdownNormalizer` menormalkan line ending, trailing whitespace, dan baris kosong tanpa meratakan heading atau paragraf. Normalisasi diterapkan pada output konversi.
+- Pintu masuk konversi aplikasi menjalankan validasi ukuran dan pemeriksaan signature sebelum parser lama dipanggil. Batas streaming 64 MB dan batas arsip yang sudah ada tetap berlaku.
+
+## Batas cakupan 1.7.0
+
+Kontrak modular dan fallback telah ditambahkan serta diuji unit. Belum semua parser lama dipindahkan menjadi implementasi `DocumentConverter`; tidak ada klaim bahwa semua format MarkItDown didukung penuh. OCR tetap memakai ML Kit lokal untuk gambar/PDF scan; transkripsi audio, ekstraksi YouTube/URL, OCR Vision AI, dan dukungan DOC/XLS/PPT biner lama belum menjadi fitur aplikasi. Tidak ada pengunggahan dokumen ke layanan AI.
+
+
 
 Marka 1.6.0 adalah aplikasi Android native untuk mengubah dokumen, teks, source code, gambar, audio, dan video menjadi dokumen Markdown (`.md`) secara lokal di perangkat. Beberapa file dari berbagai format dapat diproses dalam satu antrean, ditinjau per file, lalu digabungkan secara opsional menjadi satu dokumen dengan daftar isi.
 
