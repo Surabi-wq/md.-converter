@@ -22,12 +22,20 @@ import org.json.JSONObject
 import org.json.JSONTokener
 import org.xmlpull.v1.XmlPullParser
 import java.io.ByteArrayInputStream
+import java.io.File
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import java.nio.charset.Charset
 import java.util.zip.ZipInputStream
 
-data class ConversionResult(val markdown: String, val format: String, val warnings: List<String>)
+data class ConversionResult(
+    val markdown: String,
+    val format: String,
+    val warnings: List<String>,
+    val metadata: Map<String, String> = emptyMap(),
+    val status: ProcessingStatus = if (warnings.isEmpty()) ProcessingStatus.SUCCESS else ProcessingStatus.PARTIAL,
+    val processingDurationMs: Long = 0L
+)
 
 object ConverterEngine {
     private const val MAX_BYTES = 64L * 1024 * 1024
@@ -40,6 +48,39 @@ object ConverterEngine {
     private val archiveDocumentTypes = SupportedFormats.archiveDocumentTypes
 
     fun convert(context: Context, uri: Uri, name: String): ConversionResult {
+        val mime = context.contentResolver.getType(uri)?.lowercase().orEmpty()
+        val declaredSize = queryFileSize(context, uri)
+        val signature = context.contentResolver.openInputStream(uri)?.use { stream ->
+            val head = ByteArray(512)
+            var count = 0
+            while (count < head.size) {
+                val read = stream.read(head, count, head.size - count)
+                if (read <= 0) break
+                count += read
+            }
+            head.copyOf(count)
+        } ?: byteArrayOf()
+        val input = DocumentInput(
+            sourceFilename = name,
+            mimeType = mime,
+            sizeBytes = declaredSize,
+            signature = signature,
+            context = context.applicationContext,
+            uri = uri
+        )
+        val result = DocumentProcessingEngine(AndroidConverterRegistry.manager()).process(input)
+        return ConversionResult(
+            markdown = result.markdownContent,
+            format = result.sourceFormat,
+            warnings = result.conversionWarnings,
+            metadata = result.metadata,
+            status = result.processingStatus,
+            processingDurationMs = result.processingDurationMs
+        )
+    }
+
+    /** Parser dispatch used only by registered Android converter adapters. */
+    internal fun convertLegacy(context: Context, uri: Uri, name: String, detectedFormat: String): ConversionResult {
         val mime = context.contentResolver.getType(uri)?.lowercase().orEmpty()
         val declaredSize = queryFileSize(context, uri)
         DocumentInputValidator.validate(DocumentInput(name, mime, declaredSize))
@@ -56,7 +97,7 @@ object ConverterEngine {
             } ?: byteArrayOf()
         }.getOrDefault(byteArrayOf())
         DocumentFormatDetector.detect(DocumentInput(name, mime, declaredSize, signature))
-        val ext = resolveExtension(name, mime, context, uri)
+        val ext = detectedFormat
         val warnings = mutableListOf<String>()
         val title = name.substringBeforeLast('.', name).replace("\\", "\\\\").replace("#", "\\#")
 
@@ -89,6 +130,9 @@ object ConverterEngine {
         require(bytes.isNotEmpty()) { "File kosong." }
         val text = if (ext in codeTypes || ext in plainTextTypes) decode(bytes) else ""
         val body = when {
+            ext == "zip" -> ZipArchiveReader.convert(bytes, warnings) { entryName, entryBytes ->
+                convertArchiveEntry(context, entryName, entryBytes)
+            }
             ext in archiveDocumentTypes -> ArchiveDocumentReader.convert(ext, bytes, warnings)
             ext == "pdf" -> pdf(bytes, warnings)
             ext == "docx" -> docx(bytes, warnings)
@@ -105,6 +149,22 @@ object ConverterEngine {
         }
         require(body.isNotBlank()) { "Tidak ditemukan teks yang dapat diekstrak. File mungkin berupa hasil scan/gambar atau kosong." }
         return ConversionResult(MarkdownNormalizer.normalize("# " + title + "\n\n" + body), ext.ifBlank { "unknown" }, warnings.distinct())
+    }
+
+    private fun convertArchiveEntry(context: Context, entryName: String, bytes: ByteArray): ConversionResult {
+        require(bytes.isNotEmpty()) { "Entri arsip kosong: $entryName" }
+        val extension = entryName.substringAfterLast('.', "").lowercase()
+        require(extension.isNotBlank() && extension in SupportedFormats.supportedTypes && extension != "zip") {
+            "Format entri tidak didukung: $entryName"
+        }
+        val safeSuffix = "." + extension.replace(Regex("[^a-z0-9]"), "").take(10)
+        val temporary = File.createTempFile("marka-archive-", safeSuffix, context.cacheDir)
+        return try {
+            temporary.outputStream().use { it.write(bytes) }
+            convert(context, Uri.fromFile(temporary), entryName.substringAfterLast('/'))
+        } finally {
+            temporary.delete()
+        }
     }
 
     private fun resolveExtension(name: String, mime: String, context: Context, uri: Uri): String {

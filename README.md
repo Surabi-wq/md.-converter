@@ -1,25 +1,25 @@
 # Marka — Document Processing & Markdown Engine
 
-**Versi 1.8.0** memperkenalkan lapisan arsitektur pemrosesan dokumen modular yang terinspirasi pola converter Microsoft MarkItDown, tanpa menghapus implementasi Android lokal yang sudah ada.
+**Versi 1.9.0** menjadikan registri converter sebagai jalur produksi utama, menambahkan konversi arsip ZIP per entri, dan memperkuat keluaran Markdown untuk analisis mesin sesuai prinsip Microsoft MarkItDown.
 
-## Arsitektur pemrosesan 1.8.0
+## Arsitektur pemrosesan 1.9.0
 
 - `DocumentInput` dan `DocumentInputValidator` menyediakan kontrak input, pemeriksaan nama file, serta batas ukuran awal.
 - `DocumentFormatDetector` memprioritaskan signature biner, lalu memeriksa ekstensi dan MIME type. Konflik yang terdeteksi ditolak, bukan diam-diam diproses sebagai format lain. Container ZIP dikenali sebagai container; ekstensi Office/EPUB digunakan untuk klasifikasi lanjutan.
-- `DocumentConverter`, `ConverterManager`, dan `ExtractedDocument` menyediakan kontrak converter `accepts()`/`convert()`, registrasi berdasarkan prioritas, serta fallback ketika converter kompatibel gagal. Kontrak ini menjadi fondasi migrasi converter lama secara bertahap; implementasi parser Android yang ada tetap menjadi jalur produksi saat ini.
+- `DocumentConverter`, `ConverterManager`, dan `ExtractedDocument` sekarang menjadi jalur produksi. Registri memilih converter berdasarkan format dan prioritas, mengembalikan metadata/peringatan, dan mempertahankan pembatalan proses saat fallback. Fallback teks mempertahankan sumber mentah sebagai code block bila parser terstruktur gagal.
 - `DocumentProcessingEngine` menghasilkan model `DocumentResult` yang memuat ID, judul, format sumber, Markdown, metadata, status, peringatan, dan durasi.
 - `MarkdownNormalizer` menormalkan line ending, trailing whitespace, dan baris kosong tanpa meratakan heading atau paragraf. Normalisasi diterapkan pada output konversi.
 - Pintu masuk konversi aplikasi menjalankan validasi ukuran dan pemeriksaan signature sebelum parser lama dipanggil. Batas streaming 64 MB dan batas arsip yang sudah ada tetap berlaku.
 
-## Batas cakupan pada 1.8.0
+## Batas cakupan pada 1.9.0
 
-Kontrak modular dan fallback telah ditambahkan serta diuji unit. Belum semua parser lama dipindahkan menjadi implementasi `DocumentConverter`; tidak ada klaim bahwa semua format MarkItDown didukung penuh. OCR tetap memakai ML Kit lokal untuk gambar/PDF scan; transkripsi audio, ekstraksi YouTube/URL, OCR Vision AI, dan dukungan DOC/XLS/PPT biner lama belum menjadi fitur aplikasi. Tidak ada pengunggahan dokumen ke layanan AI.
+Adapter Android per kelompok format aktif melalui registri. Beberapa parser masih berbagi dispatcher internal `convertLegacy` dan belum seluruhnya dipisahkan menjadi modul parser mandiri. Marka mengikuti prinsip arsitektur dan keluaran MarkItDown, bukan klaim kompatibilitas 1:1 atau dukungan semua format Microsoft. ZIP kini diproses per entri dengan batas 100 entri, 16 MB per entri yang diproses, dan 64 MB total data dekompresi. OCR tetap memakai ML Kit lokal untuk gambar/PDF scan; transkripsi audio, ekstraksi YouTube/URL, OCR Vision AI, dan dukungan DOC/XLS/PPT biner lama belum menjadi fitur aplikasi. Tidak ada pengunggahan dokumen ke layanan AI.
 
 
 
-Marka 1.8.0 adalah aplikasi Android native untuk mengubah dokumen, teks, source code, gambar, audio, dan video menjadi dokumen Markdown (`.md`) secara lokal di perangkat. Beberapa file dari berbagai format dapat diproses dalam satu antrean, ditinjau per file, lalu digabungkan secara opsional menjadi satu dokumen dengan daftar isi.
+Marka 1.9.0 adalah aplikasi Android native untuk mengubah dokumen, teks, source code, gambar, audio, dan video menjadi dokumen Markdown (`.md`) secara lokal di perangkat. Beberapa file dari berbagai format dapat diproses dalam satu antrean, ditinjau per file, lalu digabungkan secara opsional menjadi satu dokumen dengan daftar isi.
 
-## Riwayat dan pencarian pada 1.8.0
+## Riwayat dan pencarian pada 1.9.0
 
 - Hasil konversi dan isi Markdown disimpan di direktori privat aplikasi, bukan cache sementara, sehingga tetap tersedia setelah aplikasi ditutup atau perangkat dimulai ulang.
 - Riwayat dibatasi hingga 100 hasil terbaru untuk mengendalikan penggunaan penyimpanan. Hasil yang lebih lama dihapus bersama berkas Markdown terkait ketika batas terlampaui.
@@ -45,6 +45,9 @@ Tombol ikon **?** di bagian atas aplikasi membuka panduan penggunaan dan daftar 
 - Dokumen gabungan dari beberapa sumber dinamai `gabungan-namafile-pertama.md`. Jika hanya ada satu sumber, nama dasarnya tetap sama.
 
 ## Format yang didukung
+
+### Arsip
+- ZIP: setiap entri dengan format yang didukung dikonversi melalui pipeline yang sama; entri tidak dikenal dilewati dengan peringatan.
 
 ### Dokumen dan e-book
 - PDF berbasis teks
@@ -137,4 +140,4 @@ Pemrosesan dilakukan secara lokal. File asli tidak diubah dan tidak diunggah ke 
 - Tes unit: `gradle --no-daemon :app:testDebugUnitTest`
 - Android lint: `gradle --no-daemon :app:lintDebug`
 
-GitHub Actions menjalankan tes unit, lint, dan build release pada push ke `main` serta pull request menuju `main`, lalu mengunggah artefak `Marka-1.8.0-unsigned.apk`.
+GitHub Actions menjalankan tes unit, lint, dan build release pada push ke `main` serta pull request menuju `main`, lalu mengunggah artefak `Marka-1.9.0-unsigned.apk`.

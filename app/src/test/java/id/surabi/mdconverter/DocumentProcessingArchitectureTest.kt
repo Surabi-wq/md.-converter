@@ -3,6 +3,9 @@ package id.surabi.mdconverter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
+import java.io.ByteArrayOutputStream
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 import org.junit.Test
 
 class DocumentProcessingArchitectureTest {
@@ -47,4 +50,29 @@ class DocumentProcessingArchitectureTest {
         assertEquals("# Ready", result.markdown)
         assertTrue(result.warnings.single().contains("Fallback"))
     }
+    @Test fun detectsZipArchiveFromSignature() {
+        val zip = byteArrayOf(0x50, 0x4B, 0x03, 0x04)
+        assertEquals("zip", DocumentFormatDetector.detect(DocumentInput("bundle.zip", "application/zip", 4, zip)))
+    }
+
+    @Test fun zipConverterDispatchesSupportedEntriesAndReportsSkippedEntries() {
+        val archive = ByteArrayOutputStream().also { buffer ->
+            ZipOutputStream(buffer).use { zip ->
+                zip.putNextEntry(ZipEntry("docs/notes.txt"))
+                zip.write("Important content".toByteArray())
+                zip.closeEntry()
+                zip.putNextEntry(ZipEntry("binary/unknown.bin"))
+                zip.write(byteArrayOf(1, 2, 3))
+                zip.closeEntry()
+            }
+        }.toByteArray()
+        val warnings = mutableListOf<String>()
+        val markdown = ZipArchiveReader.convert(archive, warnings) { name, bytes ->
+            ConversionResult("# $name\n\n" + bytes.toString(Charsets.UTF_8), "txt", emptyList())
+        }
+        assertTrue(markdown.contains("docs/notes.txt"))
+        assertTrue(markdown.contains("Important content"))
+        assertTrue(warnings.any { it.contains("dilewati") })
+    }
+
 }

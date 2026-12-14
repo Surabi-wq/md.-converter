@@ -1,12 +1,16 @@
 package id.surabi.mdconverter
 
+import android.content.Context
+import android.net.Uri
 import java.util.Locale
 
 data class DocumentInput(
     val sourceFilename: String,
     val mimeType: String? = null,
     val sizeBytes: Long? = null,
-    val signature: ByteArray = byteArrayOf()
+    val signature: ByteArray = byteArrayOf(),
+    val context: Context? = null,
+    val uri: Uri? = null
 ) {
     val extension: String get() = sourceFilename.substringAfterLast('.', "").lowercase(Locale.ROOT)
 }
@@ -32,10 +36,13 @@ interface DocumentConverter {
 
 class UnsupportedDocumentFormatException(format: String) : IllegalArgumentException("Format dokumen tidak didukung: " + format)
 class DocumentFormatMismatchException(message: String) : IllegalArgumentException(message)
+class DocumentConversionException(format: String, failures: List<String>) :
+    IllegalStateException("Semua converter untuk format .$format gagal: " + failures.joinToString(" | "))
 
 object DocumentFormatDetector {
     private val mimeFormats = mapOf(
         "application/pdf" to "pdf",
+        "application/zip" to "zip", "application/x-zip-compressed" to "zip",
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document" to "docx",
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" to "xlsx",
         "application/vnd.openxmlformats-officedocument.presentationml.presentation" to "pptx",
@@ -143,7 +150,10 @@ object MarkdownNormalizer {
 
 class ConverterManager(converters: List<DocumentConverter> = emptyList()) {
     private val registered = converters.sortedBy { it.priority }
-    fun register(converter: DocumentConverter): ConverterManager = ConverterManager(registered + converter)
+    fun register(converter: DocumentConverter): ConverterManager {
+        require(registered.none { it.id == converter.id }) { "Converter ID duplikat: " + converter.id }
+        return ConverterManager(registered + converter)
+    }
     fun convert(input: DocumentInput, metadata: DocumentMetadata): ExtractedDocument {
         val compatible = registered.filter { it.accepts(input, metadata.sourceFormat) }
         if (compatible.isEmpty()) throw UnsupportedDocumentFormatException(metadata.sourceFormat)
@@ -155,11 +165,13 @@ class ConverterManager(converters: List<DocumentConverter> = emptyList()) {
                 return if (failures.isEmpty()) extracted else extracted.copy(
                     warnings = extracted.warnings + failures.map { "Fallback converter: " + it }
                 )
+            } catch (error: java.util.concurrent.CancellationException) {
+                throw error
             } catch (error: Exception) {
                 failures += converter.id + ": " + (error.message ?: error::class.java.simpleName)
             }
         }
-        throw IllegalStateException("Semua converter kompatibel gagal: " + failures.joinToString(" | "))
+        throw DocumentConversionException(metadata.sourceFormat, failures)
     }
 }
 

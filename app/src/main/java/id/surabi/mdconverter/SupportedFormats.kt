@@ -23,13 +23,18 @@ internal object SupportedFormats {
     )
     val archiveDocumentTypes = setOf("xlsx", "pptx", "odt", "ods", "odp", "epub", "ipynb")
     val supportedTypes = imageTypes + audioTypes + videoTypes + codeTypes + plainTextTypes +
-        archiveDocumentTypes + setOf("pdf", "docx")
+        archiveDocumentTypes + setOf("pdf", "docx", "zip")
 
     val groups = listOf(
         FormatGroup(
             "Dokumen dan e-book",
             listOf("pdf", "docx", "odt", "xlsx", "pptx", "ods", "odp", "epub", "ipynb"),
             "PDF berbasis teks dan PDF scan (OCR lokal maksimal 50 halaman), DOCX/ODT, spreadsheet, presentasi, EPUB, dan notebook diekstrak sesuai struktur yang dapat dibaca. Tata letak kompleks, rumus yang belum dihitung, dan media tertanam tidak selalu dipertahankan."
+        ),
+        FormatGroup(
+            "Arsip",
+            listOf("zip"),
+            "Isi arsip ZIP dikonversi per entri melalui pipeline format yang sama. Entri tidak didukung dilewati dan dicatat sebagai peringatan."
         ),
         FormatGroup(
             "Teks, data, dan subtitle",

@@ -29,10 +29,10 @@ jobs:
       - name: Build release APK
         run: gradle --no-daemon :app:assembleRelease
       - name: Give APK its application name
-        run: cp app/build/outputs/apk/release/app-release-unsigned.apk app/build/outputs/apk/release/Marka-1.7.0-unsigned.apk
+        run: cp app/build/outputs/apk/release/app-release-unsigned.apk app/build/outputs/apk/release/Marka-1.9.0-unsigned.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Marka-1.7.0-release-unsigned
-          path: app/build/outputs/apk/release/Marka-1.7.0-unsigned.apk
+          name: Marka-1.9.0-release-unsigned
+          path: app/build/outputs/apk/release/Marka-1.9.0-unsigned.apk
           if-no-files-found: error
           retention-days: 30
